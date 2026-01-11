@@ -2,14 +2,15 @@ import { pgTable, text, serial, integer, boolean, timestamp, jsonb } from "drizz
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export * from "./models/auth";
-
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
-  // Replit Auth provides these, but we store minimal local profile
+  email: text("email").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  roles: text("roles").array().default(['user']).notNull(),
   displayName: text("display_name"),
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const goals = pgTable("goals", {

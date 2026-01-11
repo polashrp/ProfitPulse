@@ -1,3 +1,4 @@
+// client/src/App.tsx
 import { Switch, Route, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -14,11 +15,11 @@ import Habits from "@/pages/Habits";
 import Mood from "@/pages/Mood";
 import Onboarding from "@/pages/Onboarding";
 import Login from "@/pages/Login";
+import Register from "@/pages/Register";
 import NotFound from "@/pages/not-found";
 
 function PrivateRoute({ component: Component }: { component: React.ComponentType }) {
   const { user, isLoading } = useAuth();
-  const [, setLocation] = useLocation();
 
   if (isLoading) {
     return (
@@ -29,7 +30,6 @@ function PrivateRoute({ component: Component }: { component: React.ComponentType
   }
 
   if (!user) {
-    // Ideally redirect to login, but since Login is a page, we render it directly or redirect
     return <Login />;
   }
 
@@ -48,6 +48,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/login" component={Login} />
+      <Route path="/register" component={Register} />
       <Route path="/onboarding" component={() => <PrivateRoute component={Onboarding} />} />
       <Route path="/" component={() => <PrivateRoute component={Dashboard} />} />
       <Route path="/habits" component={() => <PrivateRoute component={Habits} />} />

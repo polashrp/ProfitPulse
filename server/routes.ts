@@ -1,19 +1,18 @@
 import type { Express } from "express";
 import type { Server } from "http";
-import { setupAuth, registerAuthRoutes } from "./replit_integrations/auth";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
 import { db } from "./db";
 import { activities } from "@shared/schema";
+import authRoutes from "./routes/auth";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // Set up authentication first
-  await setupAuth(app);
-  registerAuthRoutes(app);
+  // Set up authentication routes
+  app.use('/api/auth', authRoutes);
 
   // --- Seed Data ---
   async function seedActivities() {
@@ -48,9 +47,9 @@ export async function registerRoutes(
 
   // --- API Routes ---
 
-  // Middleware to check auth
+  // Middleware to check auth (local session)
   const requireAuth = (req: any, res: any, next: any) => {
-    if (!req.isAuthenticated()) {
+    if (!req.session?.user) {
       return res.status(401).json({ message: "Unauthorized" });
     }
     next();
@@ -58,14 +57,16 @@ export async function registerRoutes(
 
   // Goals
   app.get(api.goals.list.path, requireAuth, async (req: any, res) => {
-    const goals = await storage.getGoals(req.user.claims.sub);
+    const userId = String(req.session.user.id);
+    const goals = await storage.getGoals(userId);
     res.json(goals);
   });
 
   app.post(api.goals.create.path, requireAuth, async (req: any, res) => {
     try {
       const input = api.goals.create.input.parse(req.body);
-      const goal = await storage.createGoal({ ...input, userId: req.user.claims.sub });
+      const userId = String(req.session.user.id);
+      const goal = await storage.createGoal({ ...input, userId });
       res.status(201).json(goal);
     } catch (err) {
         if (err instanceof z.ZodError) {
@@ -77,20 +78,23 @@ export async function registerRoutes(
   });
 
   app.delete(api.goals.delete.path, requireAuth, async (req: any, res) => {
-    await storage.deleteGoal(Number(req.params.id), req.user.claims.sub);
+    const userId = String(req.session.user.id);
+    await storage.deleteGoal(Number(req.params.id), userId);
     res.sendStatus(204);
   });
 
   // Habits
   app.get(api.habits.list.path, requireAuth, async (req: any, res) => {
-    const habits = await storage.getHabits(req.user.claims.sub);
+    const userId = String(req.session.user.id);
+    const habits = await storage.getHabits(userId);
     res.json(habits);
   });
 
   app.post(api.habits.create.path, requireAuth, async (req: any, res) => {
     try {
         const input = api.habits.create.input.parse(req.body);
-        const habit = await storage.createHabit({ ...input, userId: req.user.claims.sub });
+        const userId = String(req.session.user.id);
+        const habit = await storage.createHabit({ ...input, userId });
         res.status(201).json(habit);
     } catch (err) {
         if (err instanceof z.ZodError) {
@@ -103,7 +107,8 @@ export async function registerRoutes(
 
   app.post(api.habits.complete.path, requireAuth, async (req: any, res) => {
     try {
-        const habit = await storage.completeHabit(Number(req.params.id), req.user.claims.sub);
+        const userId = String(req.session.user.id);
+        const habit = await storage.completeHabit(Number(req.params.id), userId);
         res.json(habit);
     } catch (error) {
         res.status(404).json({ message: "Habit not found" });
@@ -112,14 +117,16 @@ export async function registerRoutes(
 
   // Mood Logs
   app.get(api.moodLogs.list.path, requireAuth, async (req: any, res) => {
-    const logs = await storage.getMoodLogs(req.user.claims.sub);
+    const userId = String(req.session.user.id);
+    const logs = await storage.getMoodLogs(userId);
     res.json(logs);
   });
 
   app.post(api.moodLogs.create.path, requireAuth, async (req: any, res) => {
     try {
         const input = api.moodLogs.create.input.parse(req.body);
-        const log = await storage.createMoodLog({ ...input, userId: req.user.claims.sub });
+        const userId = String(req.session.user.id);
+        const log = await storage.createMoodLog({ ...input, userId });
         res.status(201).json(log);
     } catch (err) {
         if (err instanceof z.ZodError) {

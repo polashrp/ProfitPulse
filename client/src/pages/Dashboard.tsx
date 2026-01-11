@@ -88,7 +88,7 @@ export default function Dashboard() {
                 <div className="flex items-center gap-4">
                   <button 
                     onClick={() => completeHabit(habit.id)}
-                    disabled={habit.completedToday}
+                    disabled={!!habit.completedToday}
                     className={cn(
                       "w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300",
                       habit.completedToday 
@@ -109,10 +109,10 @@ export default function Dashboard() {
                   </div>
                 </div>
                 
-                {habit.streak > 0 && (
+                {(habit.streak ?? 0) > 0 && (
                   <div className="flex items-center gap-1.5 px-3 py-1 bg-orange-50 text-orange-600 rounded-full text-xs font-bold">
                     <Flame className="w-3.5 h-3.5 fill-orange-600" />
-                    <span>{habit.streak}</span>
+                    <span>{habit.streak ?? 0}</span>
                   </div>
                 )}
               </Card>

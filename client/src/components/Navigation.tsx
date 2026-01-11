@@ -57,14 +57,16 @@ export function Navigation() {
               <Button variant="ghost" className="w-full justify-start px-2 hover:bg-slate-50 rounded-xl h-auto py-3">
                 <div className="flex items-center gap-3">
                   <Avatar className="w-10 h-10 border-2 border-white shadow-sm">
-                    {user.profileImageUrl && <AvatarImage src={user.profileImageUrl} />}
+                    {"profileImageUrl" in user && (user as any).profileImageUrl && (
+                      <AvatarImage src={(user as any).profileImageUrl} />
+                    )}
                     <AvatarFallback className="bg-primary/10 text-primary">
-                      {user.firstName?.[0]}{user.lastName?.[0]}
+                      {user.username?.[0]?.toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex flex-col items-start text-sm">
-                    <span className="font-medium text-slate-700">{user.firstName} {user.lastName}</span>
-                    <span className="text-xs text-slate-400">Settings</span>
+                    <span className="font-medium text-slate-700">{user.username}</span>
+                    <span className="text-xs text-slate-400">{user.email}</span>
                   </div>
                 </div>
               </Button>
